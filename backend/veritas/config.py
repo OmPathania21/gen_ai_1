@@ -27,6 +27,7 @@ class Settings:
     reasoning_effort: str = "low"         # gpt-oss models: keep hidden reasoning short (free tier = 8k tokens/min)
 
     # Models (small enough for an 8 GB laptop)
+    device: str | None = field(default_factory=lambda: os.getenv("VERITAS_DEVICE") or None)   # None = pick automatically
     embed_model: str = "sentence-transformers/all-MiniLM-L6-v2"
     rerank_model: str = "cross-encoder/ms-marco-MiniLM-L-6-v2"
     nli_model: str = "MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli"

@@ -9,4 +9,4 @@ from backend.veritas.config import settings
 def get_reranker():
     from sentence_transformers import CrossEncoder
 
-    return CrossEncoder(settings.rerank_model)
+    return CrossEncoder(settings.rerank_model, device=settings.device)

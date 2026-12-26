@@ -10,7 +10,9 @@ rather than executed in parallel. Clients poll GET /api/jobs/{id}.
 """
 
 import asyncio
+import contextvars
 import json
+import os
 import threading
 import time
 import uuid
@@ -39,7 +41,10 @@ MAX_UPLOAD_MB = 25
 MAX_JOBS_KEPT = 200
 
 app = FastAPI(title="VERITAS API", version="1.0")
-app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+# Sites allowed to call this API from a browser. FRONTEND_ORIGINS adds more, separated by commas.
+ORIGINS = ["http://localhost:5173", "http://127.0.0.1:5173"]
+ORIGINS += [o.strip().rstrip("/") for o in os.getenv("FRONTEND_ORIGINS", "").split(",") if o.strip()]
+app.add_middleware(CORSMiddleware, allow_origins=ORIGINS,
                    allow_methods=["*"], allow_headers=["*"])
 
 worker = ThreadPoolExecutor(max_workers=1)   # one pipeline at a time (see module docstring)
@@ -96,7 +101,7 @@ def submit(kind: str, params: dict, fn) -> Job:
         finally:
             job.finished = time.time()
 
-    worker.submit(run)
+    worker.submit(contextvars.copy_context().run, run)   # keep the visitor's request context (GPU quota on Hugging Face)
     return job
 
 
