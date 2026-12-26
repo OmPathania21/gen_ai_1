@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
 import { api, type Info } from "./api";
+import Home from "./pages/Home";
 import Ask from "./pages/Ask";
 import PromptLab from "./pages/PromptLab";
 import Evaluation from "./pages/Evaluation";
 
 const PAGES = [
+  { id: "home", label: "Home" },
   { id: "ask", label: "Workspace" },
   { id: "prompts", label: "Prompt Lab" },
   { id: "evaluation", label: "Evaluation" },
@@ -13,7 +15,7 @@ type PageId = (typeof PAGES)[number]["id"];
 
 const readHash = (): PageId => {
   const h = window.location.hash.replace("#/", "").split("?")[0] as PageId;
-  return PAGES.some((p) => p.id === h) ? h : "ask";
+  return PAGES.some((p) => p.id === h) ? h : "home";
 };
 
 export default function App() {
@@ -27,24 +29,25 @@ export default function App() {
 
   useEffect(() => {
     refreshInfo();
-    const onHash = () => setPage(readHash());
+    const onHash = () => { setPage(readHash()); window.scrollTo(0, 0); };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, [refreshInfo]);
 
   return (
     <div className="flex min-h-full flex-col">
-      <header className="sticky top-0 z-10 border-b border-line bg-paper/85 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-3 sm:px-8">
-          <a href="#/ask" className="flex items-center gap-2">
+      <header className="sticky top-0 z-20 bg-ink text-white">
+        <div className="gutter flex h-16 items-center justify-between gap-3">
+          <a href="#/home" aria-label="VERITAS home" className="flex shrink-0 items-center gap-2.5">
             <img src="/favicon.svg" alt="" className="h-7 w-7" />
-            <span className="font-serif text-xl font-bold tracking-tight">VERITAS</span>
+            <span className="hidden font-display text-xl font-bold sm:inline">VERITAS</span>
           </a>
-          <nav className="ml-auto flex gap-1">
+          <nav className="flex h-full gap-4 sm:gap-7">
             {PAGES.map((p) => (
-              <a key={p.id} href={`#/${p.id}`}
-                 className={`rounded-lg px-3 py-1.5 text-sm font-medium transition ${
-                   page === p.id ? "bg-ink text-white" : "text-muted hover:bg-ink/5 hover:text-ink"}`}>
+              <a key={p.id} href={`#/${p.id}`} aria-current={page === p.id ? "page" : undefined}
+                 className={`items-center whitespace-nowrap border-b-4 border-t-4 border-t-transparent text-sm font-medium transition ${
+                   p.id === "home" ? "hidden sm:flex" : "flex"} ${
+                   page === p.id ? "border-b-mark text-white" : "border-b-transparent text-mist hover:text-white"}`}>
                 {p.label}
               </a>
             ))}
@@ -52,21 +55,17 @@ export default function App() {
         </div>
       </header>
 
-      <main className="w-full flex-1 px-4 py-8 sm:px-8 sm:py-12">
-        {offline && (
-          <div className="mx-auto mb-6 max-w-3xl rounded-xl border border-unsupported/30 bg-unsupported-soft px-4 py-3 text-sm text-unsupported">
-            Cannot reach the VERITAS server. Start it with <code className="font-mono">uvicorn api.main:app --port 8000</code>.
+      <main className="flex w-full flex-1 flex-col">
+        {offline && page !== "home" && (
+          <div className="gutter bg-unsupported-soft py-3 text-sm text-unsupported">
+            Cannot reach the VERITAS server. Start it with <code className="font-mono">./start.sh</code>, then reload this page.
           </div>
         )}
+        {page === "home" && <Home info={info} />}
         {page === "ask" && <Ask info={info} onLibraryChange={refreshInfo} />}
-        {page === "prompts" && <div className="mx-auto max-w-6xl"><PromptLab collection="default" /></div>}
+        {page === "prompts" && <PromptLab collection="default" />}
         {page === "evaluation" && <Evaluation />}
       </main>
-
-      <footer className="border-t border-line px-4 py-5 text-center text-xs text-muted">
-        VERITAS · grounded generation with claim-level verification
-        {info && <> · {info.generator.split("/").pop()} + {info.verifier.split("/").pop()?.split("-mnli")[0]} NLI</>}
-      </footer>
     </div>
   );
 }

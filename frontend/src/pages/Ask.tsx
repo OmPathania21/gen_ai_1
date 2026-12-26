@@ -1,6 +1,6 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, type Claim, type Evidence, type Info, type Report } from "../api";
-import { ErrorBox, Meter, Spinner, Stat, VERDICT, VERDICT_FILL, VerdictBadge, VerdictBar, pct, useJob } from "../components/ui";
+import { ErrorBox, Meter, Spinner, Stat, VERDICT, VerdictBadge, VerdictBar, pct, useJob } from "../components/ui";
 
 const DEMO_QUESTIONS = [
   "How can hallucinations in large language models be detected, and how effective are these methods?",
@@ -102,119 +102,97 @@ export default function Ask({ info, onLibraryChange }: { info: Info | null; onLi
   const suggestions = demoSelected && selected.every((n) => DEMO_DOCS.has(n)) ? DEMO_QUESTIONS : GENERIC_QUESTIONS;
 
   return (
-    <div className="space-y-6">
-      <section className="mx-auto max-w-3xl">
-        <h1 className="text-center font-serif text-3xl font-bold tracking-tight sm:text-[2.6rem] sm:leading-tight">
-          Ask your documents. <span className="text-amber">Trust every answer.</span>
-        </h1>
-        <p className="mx-auto mt-3 max-w-xl text-center text-muted">
-          Upload a PDF, ask a question, and VERITAS answers only from your document. Then it checks every claim against the source.
-        </p>
-
-        <div className="card mt-8 overflow-hidden shadow-[0_8px_30px_-12px_rgba(20,33,61,0.18)]">
-          {/* ---- step 1: documents */}
-          <div className="p-5 sm:p-6">
-            <div className="flex items-center justify-between">
-              <h2 className="flex items-center gap-2 font-semibold">
-                <span className="grid h-6 w-6 place-items-center rounded-full bg-ink text-xs text-white">1</span> Your documents
-              </h2>
-              {docs && docs.length > 1 && (
-                <button className="text-xs font-medium text-muted hover:text-ink"
-                        onClick={() => setSelected(selected.length === docs.length ? [] : docs.map((d) => d.name))}>
-                  {selected.length === docs.length ? "Clear selection" : "Select all"}
-                </button>
-              )}
-            </div>
-
-            <div onDragOver={(e) => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)}
-                 onDrop={(e) => { e.preventDefault(); setDrag(false); upload([...e.dataTransfer.files]); }}
-                 onClick={() => !uploading && fileInput.current?.click()} role="button" tabIndex={0}
-                 onKeyDown={(e) => e.key === "Enter" && fileInput.current?.click()}
-                 className={`mt-4 flex cursor-pointer items-center gap-4 rounded-xl border-2 border-dashed px-4 py-4 transition ${
-                   drag ? "border-amber bg-amber-soft" : "border-line hover:border-ink/30 hover:bg-paper/60"}`}>
-              <input ref={fileInput} type="file" multiple accept=".pdf,.docx,.txt,.md" className="hidden"
-                     onChange={(e) => { upload([...(e.target.files ?? [])]); e.target.value = ""; }} />
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-amber-soft text-lg text-amber">
-                {uploading ? <Spinner className="text-amber" /> : "↑"}
-              </span>
-              <span className="text-sm">
-                <span className="font-semibold">{uploading ? "Reading and indexing your file…" : "Upload a PDF"}</span>
-                <span className="block text-xs text-muted">
-                  {uploading ? "This takes a few seconds per document." : "Drop it here or click to browse · PDF, DOCX, TXT, MD · up to 25 MB"}
-                </span>
-              </span>
-            </div>
-            {uploadMsg && <p className="mt-3 text-sm text-verified">{uploadMsg}</p>}
-
-            {docs && docs.length > 0 && (
-              <div className="mt-4">
-                <p className="mb-2 text-xs text-muted">
-                  Answer from <strong className="text-ink">{selected.length}</strong> of {docs.length} documents. Click to include or exclude.
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {docs.map((d) => {
-                    const on = selected.includes(d.name);
-                    return (
-                      <span key={d.name} className={`group inline-flex max-w-full items-center rounded-full border text-xs transition ${
-                        on ? "border-ink bg-ink text-white" : "border-line bg-white text-muted hover:border-ink/40"}`}>
-                        <button onClick={() => toggle(d.name)} className="flex min-w-0 items-center gap-1.5 py-1.5 pl-3 pr-1" title={`${d.chunks} passages`}>
-                          <span aria-hidden>{on ? "✓" : "+"}</span><span className="truncate">{d.name}</span>
-                        </button>
-                        <button onClick={() => remove(d.name)} aria-label={`Remove ${d.name}`}
-                                className={`mr-1 rounded-full px-1.5 py-0.5 opacity-50 hover:opacity-100 ${on ? "hover:bg-white/15" : "hover:bg-unsupported-soft hover:text-unsupported"}`}>
-                          ×
-                        </button>
-                      </span>
-                    );
-                  })}
-                </div>
-              </div>
+    <div className="grid flex-1 lg:grid-cols-[340px_minmax(0,1fr)]">
+      {/* ---- documents */}
+      <aside className="border-b border-line bg-paper px-5 py-7 sm:px-8 lg:border-b-0 lg:border-r lg:pl-12 lg:pr-7">
+        <div className="lg:sticky lg:top-24 lg:max-h-[calc(100vh-8rem)] lg:overflow-y-auto">
+          <div className="flex items-baseline justify-between">
+            <h2 className="font-display text-xl font-bold">Your documents</h2>
+            {docs && docs.length > 1 && (
+              <button className="cursor-pointer text-sm font-medium text-muted underline underline-offset-4 hover:text-ink"
+                      onClick={() => setSelected(selected.length === docs.length ? [] : docs.map((d) => d.name))}>
+                {selected.length === docs.length ? "Clear" : "Select all"}
+              </button>
             )}
           </div>
 
-          {/* ---- step 2: question */}
-          <div className="border-t border-line bg-paper/40 p-5 sm:p-6">
-            <h2 className="flex items-center gap-2 font-semibold">
-              <span className="grid h-6 w-6 place-items-center rounded-full bg-ink text-xs text-white">2</span> Your question
-            </h2>
-            <textarea value={question} onChange={(e) => setQuestion(e.target.value)} rows={3}
-                      onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) run(); }}
-                      placeholder="Ask anything about the selected documents, e.g. What are the main findings?"
-                      className="mt-4 w-full resize-none rounded-xl border border-line bg-white px-4 py-3 text-[15px] outline-none focus:border-ink/40" />
-            <div className="mt-2 flex flex-wrap gap-2">
-              {suggestions.map((ex) => (
-                <button key={ex} onClick={() => setQuestion(ex)}
-                        className="max-w-full truncate rounded-full border border-line bg-white px-3 py-1 text-xs text-muted hover:border-ink/30 hover:text-ink">
-                  {ex}
+          <div onDragOver={(e) => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)}
+               onDrop={(e) => { e.preventDefault(); setDrag(false); if (!uploading) upload([...e.dataTransfer.files]); }}
+               onClick={() => !uploading && fileInput.current?.click()} role="button" tabIndex={0}
+               onKeyDown={(e) => e.key === "Enter" && !uploading && fileInput.current?.click()}
+               className={`mt-5 cursor-pointer rounded-lg border-2 border-dashed px-4 py-6 transition ${
+                 drag ? "border-ink bg-mark" : "border-ink/30 bg-white hover:border-ink hover:bg-mark-soft"}`}>
+            <input ref={fileInput} type="file" multiple accept=".pdf,.docx,.txt,.md" className="hidden"
+                   onClick={(e) => e.stopPropagation()}
+                   onChange={(e) => { upload([...(e.target.files ?? [])]); e.target.value = ""; }} />
+            <span className="flex items-center gap-2 font-semibold">
+              {uploading && <Spinner />}{uploading ? "Reading your file…" : "Upload a PDF"}
+            </span>
+            <span className="mt-1 block text-sm text-muted">
+              {uploading ? "This takes a few seconds per document." : "Drop it here or browse. DOCX, TXT and MD also work, up to 25 MB."}
+            </span>
+          </div>
+          {uploadMsg && <p className="mt-3 text-sm text-verified">{uploadMsg}</p>}
+
+          {docs && docs.length > 0 && (
+            <ul className="mt-5 divide-y divide-line border-y border-line">
+              {docs.map((d) => (
+                <li key={d.name} className="flex items-center gap-2">
+                  <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 py-3">
+                    <input type="checkbox" checked={selected.includes(d.name)} onChange={() => toggle(d.name)}
+                           className="h-4 w-4 shrink-0 accent-ink" />
+                    <span className="min-w-0">
+                      <span className="block truncate text-sm font-medium" title={d.name}>{d.name}</span>
+                      <span className="block text-xs text-muted">{d.chunks} passages</span>
+                    </span>
+                  </label>
+                  <button onClick={() => remove(d.name)} aria-label={`Remove ${d.name}`}
+                          className="cursor-pointer rounded px-2 py-1 text-lg leading-none text-muted hover:bg-unsupported-soft hover:text-unsupported">×</button>
+                </li>
+              ))}
+            </ul>
+          )}
+          {docs && docs.length > 0 && !selected.length && <p className="mt-3 text-sm font-medium text-unsupported">Select at least one document.</p>}
+          {docs && docs.length === 0 && <p className="mt-4 text-sm text-muted">Nothing here yet. Upload a document to start.</p>}
+        </div>
+      </aside>
+
+      {/* ---- question and results */}
+      <div className="min-w-0 space-y-10 px-5 py-8 sm:px-8 lg:px-12 lg:py-12">
+        <section>
+          <h1><label htmlFor="question" className="font-display text-3xl font-bold tracking-tight sm:text-5xl">What do you want to know?</label></h1>
+          <textarea id="question" value={question} onChange={(e) => setQuestion(e.target.value)} rows={3}
+                    onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey) && !running) run(); }}
+                    placeholder="Type a question about the selected documents"
+                    className="mt-6 block w-full resize-none rounded-lg border-2 border-ink bg-white px-5 py-4 text-xl leading-relaxed placeholder:text-muted" />
+          <div className="mt-3 flex flex-wrap gap-2">
+            {suggestions.map((ex) => (
+              <button key={ex} onClick={() => setQuestion(ex)}
+                      className="cursor-pointer rounded bg-paper px-3 py-1.5 text-left text-sm hover:bg-mark">
+                {ex}
+              </button>
+            ))}
+          </div>
+
+          <div className="mt-8 flex flex-col gap-4 md:flex-row md:items-stretch">
+            <div className="grid flex-1 gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Verification mode">
+              {([["fast", "Quick check", "About 30 seconds. Checks every claim against your documents."],
+                 ["full", "Deep check", `1 to 2 minutes. Also asks the model ${samples} more times to test consistency, and corrects weak claims once.`]] as const).map(([m, label, hint]) => (
+                <button key={m} role="radio" aria-checked={mode === m} onClick={() => setMode(m)}
+                        className={`cursor-pointer rounded-lg border-2 px-4 py-3 text-left transition ${
+                          mode === m ? "border-ink bg-ink text-white" : "border-line hover:border-ink"}`}>
+                  <span className="block font-semibold">{label}</span>
+                  <span className={`mt-0.5 block text-sm ${mode === m ? "text-mist" : "text-muted"}`}>{hint}</span>
                 </button>
               ))}
             </div>
-
-            <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <div className="inline-flex rounded-xl border border-line bg-white p-1" role="radiogroup" aria-label="Verification mode">
-                {([["fast", "Quick check", "~30 s"], ["full", "Deep check", "~1–2 min"]] as const).map(([m, label, hint]) => (
-                  <button key={m} role="radio" aria-checked={mode === m} onClick={() => setMode(m)}
-                          className={`rounded-lg px-3.5 py-1.5 text-sm font-medium transition ${
-                            mode === m ? "bg-ink text-white" : "text-muted hover:text-ink"}`}>
-                    {label} <span className={`ml-1 text-xs font-normal ${mode === m ? "text-white/60" : "text-muted"}`}>{hint}</span>
-                  </button>
-                ))}
-              </div>
-              <button className="btn-primary !px-6 !py-2.5" onClick={() => run()}
-                      disabled={!question.trim() || running || !selected.length}>
-                {running ? <><Spinner /> Checking…</> : "Get verified answer →"}
-              </button>
-            </div>
-            <p className="mt-2 text-xs text-muted">
-              {mode === "fast" ? "Answers from your documents and checks every claim against its source."
-                : `Also re-asks the model ${samples} times to test consistency, and corrects weak claims once.`}
-              {docs && !selected.length && <span className="ml-1 font-medium text-unsupported">Select at least one document.</span>}
-            </p>
+            <button className="btn-primary !px-8 !py-4 !text-lg" onClick={() => run()}
+                    disabled={!question.trim() || running || !selected.length}>
+              {running ? <><Spinner /> Checking…</> : "Get verified answer"}
+            </button>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <div className="mx-auto max-w-6xl space-y-6">
         {submitError && <ErrorBox message={submitError} />}
         {error && <ErrorBox message={error} />}
         {job && running && <Progress steps={job.steps} expected={expectedSteps(mode, samples)}
@@ -236,10 +214,10 @@ function Progress({ steps, expected, queue, status, elapsed }:
   const [now, setNow] = useState(elapsed);
   useEffect(() => { setNow(elapsed); const t = setInterval(() => setNow((x) => x + 1), 1000); return () => clearInterval(t); }, [elapsed]);
   return (
-    <section className="card p-5" aria-live="polite">
+    <section className="rounded-lg bg-paper p-6" aria-live="polite">
       <div className="flex items-center justify-between">
         <h2 className="font-semibold">{status === "queued" ? `Waiting in queue (${queue} ahead)…` : "Running the pipeline"}</h2>
-        <span className="font-mono text-sm text-muted">{Math.round(now)} s</span>
+        <span className="font-medium tabular-nums text-sm text-muted">{Math.round(now)} s</span>
       </div>
       <ol className="mt-4 space-y-2.5">
         {expected.map((s, i) => {
@@ -249,13 +227,13 @@ function Progress({ steps, expected, queue, status, elapsed }:
           return (
             <li key={s} className="flex items-center gap-3 text-sm">
               <span className={`grid h-6 w-6 place-items-center rounded-full text-xs font-bold ${
-                done ? "bg-verified text-white" : active ? "bg-amber text-white" : "bg-line text-muted"}`}>
+                done ? "bg-verified text-white" : active ? "bg-mark text-ink" : "bg-line text-muted"}`}>
                 {done ? "✓" : i + 1}
               </span>
-              <span className={done ? "text-muted" : active ? "font-medium" : "text-muted/70"}>
+              <span className={done ? "text-muted" : active ? "font-medium" : "text-muted"}>
                 {s}{optional && <span className="ml-1 text-xs">(only if weak claims are found)</span>}
               </span>
-              {active && <span className="pulse-dot h-1.5 w-1.5 rounded-full bg-amber" />}
+              {active && <span className="pulse-dot h-2 w-2 rounded-full bg-ink" />}
             </li>
           );
         })}
@@ -276,19 +254,23 @@ function Result({ report, jobId, elapsed }: { report: Report; jobId: string; ela
 
   return (
     <div className="space-y-6">
-      <section className="card grid grid-cols-2 gap-6 p-5 lg:grid-cols-5">
-        <Stat label="Claims checked" value={String(stats.n_claims)} />
+      <section className="border-t-2 border-ink pt-8">
+        <h2 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">
+          {stats.n_claims ? `${stats.verified} of ${stats.n_claims} claims verified` : "No claims to check"}
+        </h2>
+        <div className="mt-5"><VerdictBar stats={stats} /></div>
+        <div className="mt-7 grid grid-cols-2 gap-6 lg:grid-cols-4">
         <Stat label="Hallucination rate" value={pct(stats.hallucination_rate)}
               hint={corrected ? `was ${pct(report.summary.original.hallucination_rate)} before correction` : "unsupported + contradicted"} />
         <Stat label="Mean confidence" value={stats.mean_confidence.toFixed(2)} />
         <Stat label="Citation accuracy" value={pct(stats.citation_accuracy)} hint="cited passage supports claim" />
         <Stat label="Time" value={`${Math.round(elapsed)} s`} hint={`${report.evidence.length} sources`} />
-        <div className="col-span-2 lg:col-span-5"><VerdictBar stats={stats} /></div>
+        </div>
       </section>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
         <div className="min-w-0 space-y-6">
-          <section className="card p-5 sm:p-6">
+          <section>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="label">{useRevised ? "Answer · corrected" : "Answer"}</h2>
               <div className="flex gap-2">
@@ -302,8 +284,8 @@ function Result({ report, jobId, elapsed }: { report: Report; jobId: string; ela
             </div>
             <AnswerText text={useRevised ? report.revised_answer! : report.answer} activeSid={activeSid} onCite={setActiveSid} />
             {report.lay_summary && (
-              <div className="mt-5 rounded-xl bg-amber-soft p-4 text-sm leading-relaxed">
-                <div className="label mb-1 !text-amber">Plain-language summary</div>{report.lay_summary}
+              <div className="mt-5 rounded-md bg-mark-soft p-4 text-sm leading-relaxed">
+                <div className="label mb-1 !text-ink">Plain-language summary</div>{report.lay_summary}
               </div>
             )}
           </section>
@@ -336,7 +318,7 @@ function Result({ report, jobId, elapsed }: { report: Report; jobId: string; ela
           </section>
         </div>
 
-        <aside className="space-y-3 lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)] lg:overflow-y-auto">
+        <aside className="space-y-3 xl:sticky xl:top-20 xl:max-h-[calc(100vh-6rem)] xl:overflow-y-auto">
           <h2 className="label">Sources</h2>
           {report.evidence.map((e) => <SourceCard key={e.sid} ev={e} active={activeSid === e.sid}
                                                   onClick={() => setActiveSid(activeSid === e.sid ? null : e.sid)} />)}
@@ -357,8 +339,8 @@ function Result({ report, jobId, elapsed }: { report: Report; jobId: string; ela
 function Cite({ sid, onClick, active }: { sid: string; onClick: (s: string) => void; active?: boolean }) {
   return (
     <button onClick={() => onClick(sid)}
-            className={`mx-0.5 rounded-md px-1.5 py-px align-baseline font-mono text-[11px] font-medium transition ${
-              active ? "bg-amber text-white" : "bg-ink/8 text-ink hover:bg-amber hover:text-white"}`}>
+            className={`mx-0.5 rounded-md px-1.5 py-px align-baseline font-medium tabular-nums text-[11px] font-medium transition ${
+              active ? "bg-ink text-mark" : "bg-mark text-ink hover:bg-ink hover:text-mark"}`}>
       {sid}
     </button>
   );
@@ -367,7 +349,7 @@ function Cite({ sid, onClick, active }: { sid: string; onClick: (s: string) => v
 function AnswerText({ text, activeSid, onCite }: { text: string; activeSid: string | null; onCite: (s: string) => void }) {
   const parts = useMemo(() => text.split(/(\[S\d+\])/g), [text]);
   return (
-    <p className="mt-3 whitespace-pre-line font-serif text-[17px] leading-[1.75]">
+    <p className="mt-3 max-w-[72ch] whitespace-pre-line text-xl leading-[1.7]">
       {parts.map((p, i) => {
         const m = p.match(/^\[(S\d+)\]$/);
         return m ? <Cite key={i} sid={m[1]} onClick={onCite} active={activeSid === m[1]} /> : <Fragment key={i}>{p.replace(/\*\*/g, "")}</Fragment>;
@@ -397,7 +379,7 @@ function ClaimCard({ claim, index, jobId, revised, evidence, onCite }:
       <button className="flex w-full items-start gap-3 p-4 text-left" onClick={() => setOpen(!open)} aria-expanded={open}>
         <VerdictBadge label={claim.label} />
         <span className="flex-1 text-[15px] leading-snug">{claim.text}</span>
-        <span className={`font-serif text-lg font-bold tabular-nums ${v.fg}`}>{claim.confidence.toFixed(2)}</span>
+        <span className={`font-display text-lg font-bold tabular-nums ${v.fg}`}>{claim.confidence.toFixed(2)}</span>
         <span className={`mt-1 text-muted transition ${open ? "rotate-180" : ""}`} aria-hidden>⌄</span>
       </button>
       <div className="grid gap-x-6 gap-y-2 border-t border-line/70 bg-paper/50 px-4 py-3 text-xs sm:grid-cols-3">
@@ -415,7 +397,7 @@ function ClaimCard({ claim, index, jobId, revised, evidence, onCite }:
             {claim.citation_correct === false && <span className="text-unsupported">· cited passage does not support it</span>}
           </div>
           {best && (
-            <blockquote className="rounded-xl border-l-4 border-amber/70 bg-amber-soft/60 px-4 py-3 leading-relaxed">
+            <blockquote className="rounded-md bg-mark-soft px-4 py-3 leading-relaxed">
               <div className="label mb-1">Best evidence · {best.sid} · {best.chunk.doc_name}, p.{best.chunk.page}</div>
               {best.chunk.text}
             </blockquote>
@@ -423,7 +405,7 @@ function ClaimCard({ claim, index, jobId, revised, evidence, onCite }:
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
               <thead><tr className="text-left text-muted"><th className="py-1 font-medium">Source</th><th>Entail</th><th>Neutral</th><th>Contradict</th></tr></thead>
-              <tbody className="font-mono tabular-nums">
+              <tbody className="font-medium tabular-nums tabular-nums">
                 {Object.entries(claim.per_source).map(([sid, p]) => (
                   <tr key={sid} className={sid === claim.best_source ? "font-semibold" : ""}>
                     <td className="py-0.5">{sid}</td><td>{p.entail.toFixed(2)}</td><td>{p.neutral.toFixed(2)}</td><td>{p.contradict.toFixed(2)}</td>
@@ -433,14 +415,13 @@ function ClaimCard({ claim, index, jobId, revised, evidence, onCite }:
             </table>
           </div>
           {explanation ? (
-            <div className="rounded-xl bg-ink/5 p-3 leading-relaxed whitespace-pre-line"><div className="label mb-1">Why this verdict</div>{explanation}</div>
+            <div className="rounded-md bg-ink/5 p-3 leading-relaxed whitespace-pre-line"><div className="label mb-1">Why this verdict</div>{explanation}</div>
           ) : (
             <button className="btn-ghost !py-1.5 text-xs" onClick={explain} disabled={loading}>
               {loading ? <><Spinner /> Explaining…</> : "Explain this verdict"}
             </button>
           )}
           {err && <ErrorBox message={err} />}
-          <div className={`h-1 rounded-full ${VERDICT_FILL[claim.label]} opacity-30`} />
         </div>
       )}
     </article>
@@ -450,14 +431,14 @@ function ClaimCard({ claim, index, jobId, revised, evidence, onCite }:
 function SourceCard({ ev, active, onClick }: { ev: Evidence; active: boolean; onClick: () => void }) {
   return (
     <button onClick={onClick}
-            className={`card block w-full p-4 text-left text-sm transition ${active ? "border-amber ring-2 ring-amber/30" : "hover:border-ink/25"}`}>
+            className={`card block w-full p-4 text-left text-sm transition ${active ? "!border-ink !bg-mark-soft" : "hover:border-ink"}`}>
       <div className="flex items-center gap-2">
-        <span className={`rounded-md px-1.5 py-px font-mono text-[11px] font-semibold ${active ? "bg-amber text-white" : "bg-ink/8"}`}>{ev.sid}</span>
+        <span className={`rounded-md px-1.5 py-px font-medium tabular-nums text-[11px] font-semibold ${active ? "bg-ink text-mark" : "bg-mark"}`}>{ev.sid}</span>
         <span className="truncate font-medium">{ev.chunk.doc_name}</span>
         <span className="ml-auto shrink-0 text-xs text-muted">p.{ev.chunk.page}</span>
       </div>
       <p className={`mt-2 leading-relaxed text-muted ${active ? "" : "line-clamp-3"}`}>{ev.chunk.text}</p>
-      <div className="mt-2 font-mono text-[11px] text-muted">
+      <div className="mt-2 font-medium tabular-nums text-[11px] text-muted">
         similarity {ev.dense_score.toFixed(2)}{ev.rerank_score != null && ` · re-rank ${ev.rerank_score.toFixed(1)}`}
       </div>
     </button>

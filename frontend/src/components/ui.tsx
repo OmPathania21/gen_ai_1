@@ -11,14 +11,19 @@ export const VERDICT_FILL: Record<Verdict, string> = {
   verified: "bg-verified", uncertain: "bg-uncertain", unsupported: "bg-unsupported", contradicted: "bg-contradicted",
 };
 
+export const STRATEGY_NAME: Record<string, string> = {
+  bad_vague: "Vague prompt", zero_shot: "Zero-shot", role_instruct: "Role + rules (ours)",
+  few_shot: "Few-shot", cot: "Chain-of-thought",
+};
+
 export const pct = (x: number | null | undefined, digits = 0) =>
   x == null ? "–" : `${(x * 100).toFixed(digits)}%`;
 
 export function VerdictBadge({ label, size = "sm" }: { label: Verdict; size?: "sm" | "md" }) {
   const v = VERDICT[label];
   return (
-    <span className={`inline-flex shrink-0 items-center gap-1.5 rounded-full font-semibold ${v.bg} ${v.fg} ${
-      size === "md" ? "px-3 py-1 text-xs" : "px-2.5 py-0.5 text-[11px]"}`}>
+    <span className={`inline-flex shrink-0 items-center gap-1.5 rounded font-semibold ${v.bg} ${v.fg} ${
+      size === "md" ? "px-2.5 py-1 text-sm" : "px-2.5 py-0.5 text-xs"}`}>
       <span aria-hidden>{v.icon}</span>{v.label}
     </span>
   );
@@ -31,7 +36,7 @@ export function Meter({ value, color = "bg-ink", label }: { value: number; color
            aria-valuemin={0} aria-valuemax={1} aria-label={label}>
         <div className={`h-full rounded-full ${color}`} style={{ width: `${Math.max(2, value * 100)}%` }} />
       </div>
-      <span className="w-9 text-right font-mono text-xs tabular-nums">{value.toFixed(2)}</span>
+      <span className="w-9 text-right text-xs font-medium tabular-nums">{value.toFixed(2)}</span>
     </div>
   );
 }
@@ -63,14 +68,14 @@ export function Stat({ label, value, hint }: { label: string; value: string; hin
   return (
     <div>
       <div className="label">{label}</div>
-      <div className="mt-1 font-serif text-2xl font-bold tabular-nums">{value}</div>
+      <div className="mt-1 font-display text-2xl font-bold tabular-nums">{value}</div>
       {hint && <div className="text-xs text-muted">{hint}</div>}
     </div>
   );
 }
 
 export function ErrorBox({ message }: { message: string }) {
-  return <div className="rounded-xl border border-unsupported/30 bg-unsupported-soft px-4 py-3 text-sm text-unsupported">{message}</div>;
+  return <div className="rounded-md border border-unsupported/30 bg-unsupported-soft px-4 py-3 text-sm text-unsupported">{message}</div>;
 }
 
 export function Spinner({ className = "" }: { className?: string }) {
