@@ -19,9 +19,6 @@ fastapi>=0.115
 uvicorn[standard]>=0.30
 python-multipart>=0.0.9
 
-# Prototype UI (optional)
-streamlit>=1.39
-
 # Evaluation
 datasets>=3.0
 pandas>=2.2

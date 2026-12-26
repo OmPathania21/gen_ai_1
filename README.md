@@ -165,7 +165,6 @@ backend/
   veritas/           the pipeline: config  ingest  index  retrieve  prompts  generate
                      claims  verify  scoring  report  pipeline  __main__
   eval/              experiments: scifact  rq2_verifier  rq_generation  prompt_compare
-  prototype/         streamlit_app.py  (original UI) and its own requirements.txt
   requirements.txt   Python packages
 models/              loading code: embedder  reranker  nli  llm  (weights are downloaded, not stored here)
 scripts/             setup.py  download_data.py
