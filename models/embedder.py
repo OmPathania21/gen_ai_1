@@ -9,7 +9,7 @@ from backend.veritas.config import settings
 def get_embedder():
     from sentence_transformers import SentenceTransformer
 
-    return SentenceTransformer(settings.embed_model)
+    return SentenceTransformer(settings.embed_model, device=settings.device)
 
 
 def embed(texts: list[str]) -> list[list[float]]:

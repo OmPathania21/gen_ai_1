@@ -78,8 +78,11 @@ export interface PromptCatalog {
   grounding_rules: string;
 }
 
+// Address of the backend. Empty = same server as this site (local use); on Vercel set VITE_API_URL.
+const BASE = ((import.meta as { env?: Record<string, string | undefined> }).env?.VITE_API_URL ?? "").trim().replace(/\/+$/, "");
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`/api${path}`, init);
+  const res = await fetch(`${BASE}/api${path}`, init);
   const text = await res.text();
   const body = text && res.headers.get("content-type")?.includes("json") ? JSON.parse(text) : text;
   if (!res.ok) {
@@ -111,7 +114,7 @@ export const api = {
   job: <R,>(id: string) => request<Job<R>>(`/jobs/${id}`),
   explain: (id: string, claim_index: number, revised: boolean) =>
     request<{ explanation: string }>(`/jobs/${id}/explain`, json({ claim_index, revised })),
-  reportUrl: (id: string) => `/api/jobs/${id}/report.md`,
+  reportUrl: (id: string) => `${BASE}/api/jobs/${id}/report.md`,
   prompts: () => request<PromptCatalog>("/prompts"),
   evaluation: () => request<Record<string, any>>("/evaluation"),
 };
