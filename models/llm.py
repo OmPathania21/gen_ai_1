@@ -9,7 +9,7 @@ import hashlib
 import json
 import time
 
-from .config import settings
+from backend.veritas.config import settings
 
 
 class LLM:

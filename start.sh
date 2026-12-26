@@ -10,10 +10,10 @@ if ! grep -qE '^GROQ_API_KEY=gsk_' .env 2>/dev/null || grep -q 'gsk_your_key_her
   echo "Warning: no Groq API key in .env. Questions will fail until you add one (see README, step 3)."
 fi
 if command -v npm >/dev/null 2>&1; then
-  if [ ! -d web/node_modules ]; then (cd web && npm install); fi
-  (cd web && npm run build)
-elif [ ! -f web/dist/index.html ]; then
+  if [ ! -d frontend/node_modules ]; then (cd frontend && npm install); fi
+  (cd frontend && npm run build)
+elif [ ! -f frontend/dist/index.html ]; then
   echo "Warning: Node.js is not installed, so the web page cannot be built (API only)."
 fi
 echo "VERITAS is starting at http://localhost:${PORT:-8000} (press Ctrl+C to stop)"
-exec .venv/bin/python -m uvicorn api.main:app --host 0.0.0.0 --port "${PORT:-8000}"
+exec .venv/bin/python -m uvicorn backend.api.main:app --host 0.0.0.0 --port "${PORT:-8000}"

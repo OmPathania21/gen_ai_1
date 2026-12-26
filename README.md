@@ -125,46 +125,51 @@ The first question takes longer because the local models load into memory.
 
 ## For developers
 
+Run every command from the project root.
+
 Hot reload while editing (two terminals):
 
 ```bash
-.venv/bin/python -m uvicorn api.main:app --reload --port 8000   # backend (Windows: .venv\Scripts\python ...)
-cd web && npm run dev                                             # frontend at http://localhost:5173
+.venv/bin/python -m uvicorn backend.api.main:app --reload --port 8000   # backend (Windows: .venv\Scripts\python ...)
+cd frontend && npm run dev                                             # frontend at http://localhost:5173
 ```
 
 Command line:
 
 ```bash
-.venv/bin/python -m veritas ingest data/sample_docs             # index the demo papers
-.venv/bin/python -m veritas ask "How can hallucinations in LLMs be detected?"
-.venv/bin/python -m veritas docs                                 # list indexed documents
+.venv/bin/python -m backend.veritas ingest data/sample_docs             # index the demo papers
+.venv/bin/python -m backend.veritas ask "How can hallucinations in LLMs be detected?"
+.venv/bin/python -m backend.veritas docs                                 # list indexed documents
 ```
 
-Reports are saved to `outputs/` as Markdown and JSON. Settings (models, thresholds, weights) are in `veritas/config.py`.
+Reports are saved to `outputs/` as Markdown and JSON. Settings (models, thresholds, weights) are in `backend/veritas/config.py`.
 
 ## Research questions and experiments
 
 | RQ | Question | Script |
 |---|---|---|
-| RQ1 | Does grounding reduce hallucination vs. a closed-book LLM? | `python -m eval.rq_generation --n 20` |
-| RQ2 | Can NLI reliably verify scientific claims? (SciFact) | `python -m eval.rq2_verifier [--judge]` |
-| RQ3 | Does self-consistency add signal beyond NLI? | `python -m eval.rq_generation --judge` (per-claim CSV) |
-| RQ4 | Which prompt design hallucinates least? | `python -m eval.prompt_compare` |
-| RQ5 | Do model size and retrieval settings matter? | `GROQ_MODEL=openai/gpt-oss-20b python -m eval.rq_generation` |
+| RQ1 | Does grounding reduce hallucination vs. a closed-book LLM? | `python -m backend.eval.rq_generation --n 20` |
+| RQ2 | Can NLI reliably verify scientific claims? (SciFact) | `python -m backend.eval.rq2_verifier [--judge]` |
+| RQ3 | Does self-consistency add signal beyond NLI? | `python -m backend.eval.rq_generation --judge` (per-claim CSV) |
+| RQ4 | Which prompt design hallucinates least? | `python -m backend.eval.prompt_compare` |
+| RQ5 | Do model size and retrieval settings matter? | `GROQ_MODEL=openai/gpt-oss-20b python -m backend.eval.rq_generation` |
 
 The RQ2 and RQ4 results are committed in `outputs/` so the Evaluation page works right after cloning.
 
 ## Layout
 
 ```
-api/       main.py  (FastAPI: documents, ask jobs, explain, prompts, evaluation)
-web/       React + Vite + Tailwind frontend (Workspace, Prompt Lab, Evaluation)
-app/       streamlit_app.py  (original prototype UI)
-veritas/   config  ingest  index  retrieve  llm  prompts  generate
-           claims  verify  scoring  report  pipeline  __main__
-eval/      scifact.py  rq2_verifier.py  rq_generation.py  prompt_compare.py
-scripts/   setup.py  download_data.py
-gen_ai/    review decks, poster, documentation
-data/      sample_docs/  scifact/  (downloaded)   chroma/  cache/  uploads/  (created at run time)
-outputs/   reports and experiment results
+frontend/            React + Vite + Tailwind site (Home, Workspace, Prompt Lab, Evaluation)
+backend/
+  api/               main.py  (FastAPI: documents, ask jobs, explain, prompts, evaluation)
+  veritas/           the pipeline: config  ingest  index  retrieve  prompts  generate
+                     claims  verify  scoring  report  pipeline  __main__
+  eval/              experiments: scifact  rq2_verifier  rq_generation  prompt_compare
+  prototype/         streamlit_app.py  (original UI) and its own requirements.txt
+  requirements.txt   Python packages
+models/              loading code: embedder  reranker  nli  llm  (weights are downloaded, not stored here)
+scripts/             setup.py  download_data.py
+gen_ai/              review decks, poster, documentation
+data/                sample_docs/  scifact/  (downloaded)   chroma/  cache/  uploads/  (created at run time)
+outputs/             reports and experiment results
 ```

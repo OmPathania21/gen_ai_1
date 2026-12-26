@@ -11,7 +11,7 @@ Each answer is decomposed into claims and verified by NLI against the
 evidence. Per-claim rows are saved so analysis (RQ3 ablation, calibration,
 error analysis) can be done later without new API calls.
 
-Usage:  python -m eval.rq_generation --n 20 [--samples 4] [--judge]
+Usage:  python -m backend.eval.rq_generation --n 20 [--samples 4] [--judge]
 """
 
 import argparse
@@ -19,15 +19,15 @@ import csv
 import json
 import random
 
-from eval.scifact import build_index, load_claims
-from veritas import prompts
-from veritas.claims import extract_claims
-from veritas.config import settings
-from veritas.generate import closed_book_answer, generate_answer, sample_answers
-from veritas.pipeline import Veritas
-from veritas.report import Report
-from veritas.retrieve import format_evidence, retrieve
-from veritas.verify import verify_claims
+from backend.eval.scifact import build_index, load_claims
+from backend.veritas import prompts
+from backend.veritas.claims import extract_claims
+from backend.veritas.config import settings
+from backend.veritas.generate import closed_book_answer, generate_answer, sample_answers
+from backend.veritas.pipeline import Veritas
+from backend.veritas.report import Report
+from backend.veritas.retrieve import format_evidence, retrieve
+from backend.veritas.verify import verify_claims
 
 STRATEGIES = list(prompts.ANSWER_STRATEGIES)
 

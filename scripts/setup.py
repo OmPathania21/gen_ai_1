@@ -67,7 +67,7 @@ def main() -> int:
 
     step(3, "Installing Python packages (first time: several minutes, ~2 GB)")
     run([VENV_PY, "-m", "pip", "install", "--upgrade", "pip", "-q"])
-    run([VENV_PY, "-m", "pip", "install", "-r", ROOT / "requirements.txt"])
+    run([VENV_PY, "-m", "pip", "install", "-r", ROOT / "backend" / "requirements.txt"])
 
     step(4, "Groq API key")
     if current_key():
@@ -94,9 +94,9 @@ def main() -> int:
         print("Node.js not found: install the LTS version from https://nodejs.org, then re-run this script.")
         print("(Without it the API still runs, but there is no web page.)")
     else:
-        if not (ROOT / "web" / "node_modules").exists():
-            run([npm, "install"], cwd=ROOT / "web")
-        run([npm, "run", "build"], cwd=ROOT / "web")
+        if not (ROOT / "frontend" / "node_modules").exists():
+            run([npm, "install"], cwd=ROOT / "frontend")
+        run([npm, "run", "build"], cwd=ROOT / "frontend")
 
     step(6, "Downloading demo papers and the SciFact benchmark")
     if "--skip-data" in args:
@@ -109,7 +109,7 @@ def main() -> int:
         print("Skipped (--skip-models): they download on the first question instead")
     else:
         run([VENV_PY, "-c",
-             "from veritas.config import settings as s;"
+             "from backend.veritas.config import settings as s;"
              "from sentence_transformers import SentenceTransformer, CrossEncoder;"
              "from transformers import AutoTokenizer, AutoModelForSequenceClassification;"
              "SentenceTransformer(s.embed_model); CrossEncoder(s.rerank_model);"

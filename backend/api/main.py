@@ -1,8 +1,8 @@
 """VERITAS HTTP API (FastAPI).
 
-Run (dev):   uvicorn api.main:app --reload --port 8000
-The React app in web/ talks to these /api routes; in production the built
-frontend (web/dist) is served by this same server, so one container hosts both.
+Run (dev):   uvicorn backend.api.main:app --reload --port 8000
+The React app in frontend/ talks to these /api routes; in production the built
+site (frontend/dist) is served by this same server, so one container hosts both.
 
 Long pipeline runs execute as background jobs on a single worker thread:
 the NLI model and the LLM rate limit are shared resources, so runs are queued
@@ -24,15 +24,15 @@ from fastapi.responses import PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from veritas import prompts
-from veritas.claims import extract_claims
-from veritas.config import ROOT, settings
-from veritas.generate import generate_answer
-from veritas.ingest import SUPPORTED
-from veritas.pipeline import Veritas
-from veritas.report import Report
-from veritas.retrieve import retrieve
-from veritas.verify import verify_claims
+from backend.veritas import prompts
+from backend.veritas.claims import extract_claims
+from backend.veritas.config import ROOT, settings
+from backend.veritas.generate import generate_answer
+from backend.veritas.ingest import SUPPORTED
+from backend.veritas.pipeline import Veritas
+from backend.veritas.report import Report
+from backend.veritas.retrieve import retrieve
+from backend.veritas.verify import verify_claims
 
 COLLECTIONS = {"default": "Your documents", "scifact": "SciFact benchmark (5,183 abstracts)"}
 MAX_UPLOAD_MB = 25
@@ -291,6 +291,6 @@ def health():
 
 
 # ---------------------------------------------------------------- frontend (production build)
-DIST = ROOT / "web" / "dist"
+DIST = ROOT / "frontend" / "dist"
 if DIST.exists():
     app.mount("/", StaticFiles(directory=DIST, html=True), name="web")

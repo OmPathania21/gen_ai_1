@@ -10,17 +10,19 @@ through exactly the same steps.
 import time
 from pathlib import Path
 
+from models.llm import LLM
+from models.nli import NLI, get_nli
+
 from . import prompts
 from .claims import extract_claims
 from .config import settings
 from .generate import generate_answer, normalize_citations, sample_answers
 from .index import VectorIndex
 from .ingest import SUPPORTED, ingest_file
-from .llm import LLM
 from .report import ClaimResult, Report
 from .retrieve import Evidence, format_evidence, retrieve
 from .scoring import find_conflicts
-from .verify import NLI, get_nli, verify_claims
+from .verify import verify_claims
 
 
 class Veritas:

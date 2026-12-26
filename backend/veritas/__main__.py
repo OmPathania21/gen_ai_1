@@ -1,8 +1,8 @@
 """Command line:
 
-python -m veritas ingest data/sample_docs [--collection NAME]
-python -m veritas ask "your question" [--collection NAME] [--strategy role_instruct] [--samples 4]
-python -m veritas docs [--collection NAME]
+python -m backend.veritas ingest data/sample_docs [--collection NAME]
+python -m backend.veritas ask "your question" [--collection NAME] [--strategy role_instruct] [--samples 4]
+python -m backend.veritas docs [--collection NAME]
 """
 
 import argparse

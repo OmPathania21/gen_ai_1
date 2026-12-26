@@ -7,9 +7,10 @@ the self-consistency check.
 
 import re
 
+from models.llm import LLM
+
 from . import prompts
 from .config import settings
-from .llm import LLM
 from .retrieve import Evidence, format_evidence
 
 

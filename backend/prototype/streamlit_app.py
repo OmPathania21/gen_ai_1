@@ -1,4 +1,4 @@
-"""VERITAS web app.  Run:  streamlit run app/streamlit_app.py"""
+"""VERITAS web app.  Run:  streamlit run backend/prototype/streamlit_app.py"""
 
 import json
 import sys
@@ -7,16 +7,16 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from veritas import prompts  # noqa: E402
-from veritas.claims import extract_claims  # noqa: E402
-from veritas.config import settings  # noqa: E402
-from veritas.generate import generate_answer  # noqa: E402
-from veritas.pipeline import Veritas  # noqa: E402
-from veritas.report import ICON, Report  # noqa: E402
-from veritas.retrieve import retrieve  # noqa: E402
-from veritas.verify import verify_claims  # noqa: E402
+from backend.veritas import prompts  # noqa: E402
+from backend.veritas.claims import extract_claims  # noqa: E402
+from backend.veritas.config import settings  # noqa: E402
+from backend.veritas.generate import generate_answer  # noqa: E402
+from backend.veritas.pipeline import Veritas  # noqa: E402
+from backend.veritas.report import ICON, Report  # noqa: E402
+from backend.veritas.retrieve import retrieve  # noqa: E402
+from backend.veritas.verify import verify_claims  # noqa: E402
 
 st.set_page_config(page_title="VERITAS", page_icon="🔎", layout="wide")
 
@@ -248,7 +248,7 @@ def page_evaluation() -> None:
         st.dataframe(df, width="stretch")
         st.bar_chart(df["hallucination_rate"].astype(float), y_label="hallucination rate")
     if not (rq2.exists() or gen.exists() or pc.exists()):
-        st.info("No results yet. Run `python -m eval.rq2_verifier` and `python -m eval.rq_generation`.")
+        st.info("No results yet. Run `python -m backend.eval.rq2_verifier` and `python -m backend.eval.rq_generation`.")
 
 
 {"Ask": page_ask, "Library": page_library, "Prompt Lab": page_prompt_lab, "Evaluation": page_evaluation}[page]()

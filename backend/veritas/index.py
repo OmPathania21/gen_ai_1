@@ -5,7 +5,8 @@ persistent ChromaDB collection (cosine similarity).
 """
 
 import threading
-from functools import lru_cache
+
+from models.embedder import embed
 
 from .config import settings
 from .ingest import Chunk
@@ -24,18 +25,6 @@ def get_client():
             settings.ensure_dirs()
             _client = chromadb.PersistentClient(path=str(settings.chroma_dir))
         return _client
-
-
-@lru_cache(maxsize=1)
-def get_embedder():
-    from sentence_transformers import SentenceTransformer
-
-    return SentenceTransformer(settings.embed_model)
-
-
-def embed(texts: list[str]) -> list[list[float]]:
-    vecs = get_embedder().encode(texts, batch_size=32, normalize_embeddings=True, show_progress_bar=False)
-    return vecs.tolist()
 
 
 class VectorIndex:

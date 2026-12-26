@@ -5,7 +5,7 @@ is SUPPORT / CONTRADICT / NOT_ENOUGH_INFO. We compare:
   - NLI (DeBERTa-v3, VERITAS verifier)       -> argmax of entail / contradict / neutral
   - LLM-as-judge (classification prompt)     -> optional baseline, uses API calls
 
-Usage:  python -m eval.rq2_verifier [--judge] [--limit N]
+Usage:  python -m backend.eval.rq2_verifier [--judge] [--limit N]
 """
 
 import argparse
@@ -13,10 +13,10 @@ import json
 
 from sklearn.metrics import accuracy_score, classification_report, confusion_matrix, f1_score, roc_auc_score
 
-from eval.scifact import doc_text, load_claims, load_corpus
-from veritas import prompts
-from veritas.config import settings
-from veritas.verify import get_nli
+from backend.eval.scifact import doc_text, load_claims, load_corpus
+from backend.veritas import prompts
+from backend.veritas.config import settings
+from models.nli import get_nli
 
 LABELS = ["SUPPORT", "CONTRADICT", "NOT_ENOUGH_INFO"]
 NLI_TO_LABEL = {"entail": "SUPPORT", "contradict": "CONTRADICT", "neutral": "NOT_ENOUGH_INFO"}
@@ -52,7 +52,7 @@ def main() -> None:
                "nli_auroc_supported": roc_auc_score([g == "SUPPORT" for g in gold], [p["entail"] for p in probs])}
 
     if args.judge:
-        from veritas.llm import LLM
+        from models.llm import LLM
 
         llm = LLM()
         judge_pred = []

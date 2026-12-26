@@ -29,9 +29,9 @@ data/scifact/
 data/sample_docs/
 
 # frontend
-web/node_modules/
-web/dist/
-web/*.tsbuildinfo
+frontend/node_modules/
+frontend/dist/
+frontend/*.tsbuildinfo
 
 # personal files not part of the project
 gen_ai/RA2411003012495_29thsept_activity.pdf

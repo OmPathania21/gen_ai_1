@@ -6,7 +6,8 @@ reads query and passage together and scores their relevance jointly.
 """
 
 from dataclasses import dataclass, asdict
-from functools import lru_cache
+
+from models.reranker import get_reranker
 
 from .config import settings
 from .index import VectorIndex
@@ -24,13 +25,6 @@ class Evidence:
         d = asdict(self)
         d["chunk"] = self.chunk.to_dict()
         return d
-
-
-@lru_cache(maxsize=1)
-def get_reranker():
-    from sentence_transformers import CrossEncoder
-
-    return CrossEncoder(settings.rerank_model)
 
 
 def retrieve(index: VectorIndex, query: str, k: int | None = None,

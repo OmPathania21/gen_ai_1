@@ -7,7 +7,7 @@
 import json
 from pathlib import Path
 
-from veritas.config import ROOT
+from backend.veritas.config import ROOT
 
 DATA = ROOT / "data" / "scifact" / "data"
 COLLECTION = "scifact"
@@ -43,7 +43,7 @@ def load_claims(split: str = "dev") -> list[dict]:
 
 def build_index(veritas) -> int:
     """Index the full SciFact corpus into its own collection (one-off, ~3 min on CPU)."""
-    from veritas.ingest import ingest_text
+    from backend.veritas.ingest import ingest_text
 
     if veritas.index.count() > 0:
         return veritas.index.count()

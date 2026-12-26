@@ -8,9 +8,10 @@ the fallback if the LLM returns malformed JSON.
 import re
 from dataclasses import dataclass, field
 
+from models.llm import LLM
+
 from . import prompts
 from .ingest import split_sentences
-from .llm import LLM
 
 _TAG = re.compile(r"\[(S\d+)\]")
 _INSUFFICIENT = re.compile(r"(evidence|sources?|passages?)\s+(is|are|was|were)\s+insufficient|(evidence|sources?|passages?)\s+(does|do|did)\s*(not|n't)|cannot be determined|not (stated|reported|provided) in the|\b(is|are|was|were) (not )?provided\b|\bprovided (evidence|sources?|passages?)\b", re.I)

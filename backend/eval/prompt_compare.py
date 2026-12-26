@@ -3,20 +3,20 @@
 Runs every answer strategy in prompts.ANSWER_STRATEGIES on the same questions
 with the SAME retrieved evidence, then verifies each answer's claims with NLI.
 
-Usage:  python -m eval.prompt_compare [--collection default]
+Usage:  python -m backend.eval.prompt_compare [--collection default]
 """
 
 import argparse
 import json
 
-from veritas import prompts
-from veritas.claims import extract_claims
-from veritas.config import settings
-from veritas.generate import generate_answer
-from veritas.pipeline import Veritas
-from veritas.report import Report
-from veritas.retrieve import retrieve
-from veritas.verify import verify_claims
+from backend.veritas import prompts
+from backend.veritas.claims import extract_claims
+from backend.veritas.config import settings
+from backend.veritas.generate import generate_answer
+from backend.veritas.pipeline import Veritas
+from backend.veritas.report import Report
+from backend.veritas.retrieve import retrieve
+from backend.veritas.verify import verify_claims
 
 QUESTIONS = [
     "How can hallucinations in large language models be detected, and how effective are these methods?",
