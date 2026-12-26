@@ -11,13 +11,13 @@ findstr /c:"gsk_your_key_here" .env >nul 2>&1 && echo Warning: .env still has th
 
 where npm >nul 2>&1
 if %errorlevel%==0 (
-  pushd web
+  pushd frontend
   if not exist node_modules call npm install
   call npm run build
   popd
 ) else (
-  if not exist "web\dist\index.html" echo Warning: Node.js is not installed, so the web page cannot be built ^(API only^).
+  if not exist "frontend\dist\index.html" echo Warning: Node.js is not installed, so the web page cannot be built ^(API only^).
 )
 
 echo VERITAS is starting at http://localhost:8000 (press Ctrl+C to stop)
-".venv\Scripts\python.exe" -m uvicorn api.main:app --host 0.0.0.0 --port 8000
+".venv\Scripts\python.exe" -m uvicorn backend.api.main:app --host 0.0.0.0 --port 8000
